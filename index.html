@@ -6,82 +6,139 @@
   <title>LumaLab Live Analytics</title>
   <style>
     :root {
-      --bg: #0f0f0f; --card: #1a1a1a; --border: #2a2a2a;
-      --text: #f3f3f3; --muted: #9a9a9a; --online: #22c55e; --offline: #525252;
+      --bg: #0f0f0f; --card: #181818; --card2: #222222; --border: #2c2c2c;
+      --text: #f4f4f4; --muted: #9a9a9a; --online: #22c55e; --offline: #555; --danger: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 980px; margin: 0 auto; padding-bottom: 40px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
     h1 { font-size: 18px; font-weight: 600; }
     .meta { font-size: 12px; color: var(--muted); }
-    .btn { background: #262626; color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
-    .btn:active { opacity: 0.8; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
-    .value { font-size: 26px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .btn { background: #242424; color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .btn.active { background: #f4f4f4; color: #111; border-color: #f4f4f4; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .value { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
     .dot.on { background: var(--online); }
     .dot.off { background: var(--offline); }
-    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     input[type="text"], input[type="password"] {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 12px; border-radius: 8px; font-size: 13px; flex: 1; min-width: 180px; outline: none;
+      padding: 9px 12px; border-radius: 8px; font-size: 13px; flex: 1; min-width: 170px; outline: none;
     }
     .list { display: flex; flex-direction: column; gap: 8px; }
-    .user-row { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .u-main { display: flex; flex-direction: column; gap: 4px; }
-    .u-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-    .u-sub { font-size: 12px; color: var(--muted); line-height: 1.45; }
-    .badge { font-size: 11px; background: #262626; border: 1px solid var(--border); padding: 2px 7px; border-radius: 6px; color: #ddd; }
+    .row {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; cursor: pointer;
+    }
+    .row:active { background: var(--card2); }
+    .u-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .u-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .u-sub { font-size: 12px; color: var(--muted); line-height: 1.45; word-break: break-word; }
+    .badge { font-size: 10px; background: #262626; border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; color: #ddd; }
+    .badge.red { border-color: #7f1d1d; color: #fca5a5; background: #2a1212; }
     .u-right { text-align: right; font-size: 11px; color: var(--muted); white-space: nowrap; }
     .login-box { max-width: 360px; margin: 60px auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-    .err { color: #ef4444; font-size: 12px; min-height: 16px; }
-    @media (max-width: 560px) { .grid { grid-template-columns: repeat(2, 1fr); } .grid .card:last-child { grid-column: span 2; } }
+    .err { color: var(--danger); font-size: 12px; min-height: 16px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .bar-row { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px solid #232323; }
+    .bar-row:last-child { border-bottom: none; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none;
+      align-items: flex-end; justify-content: center; z-index: 99; padding: 12px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #161616; border: 1px solid #303030; border-radius: 14px; width: 100%; max-width: 680px;
+      max-height: 86vh; overflow-y: auto; padding: 16px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .sec-title { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.6px; margin: 14px 0 8px; }
+    .kv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .kv { background: #1f1f1f; border: 1px solid #2b2b2b; border-radius: 8px; padding: 8px 10px; }
+    .kv .k { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+    .kv .v { font-size: 12px; color: var(--text); word-break: break-word; }
+    pre.stack { background: #111; border: 1px solid #2b2b2b; border-radius: 8px; padding: 10px; font-size: 11px; color: #fca5a5; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-grid, .kv-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
+
 <div id="loginView" class="login-box" style="display:none;">
   <h1>LumaLab Admin</h1>
   <div class="meta">Enter your Apps Script ADMIN_KEY</div>
   <input type="password" id="keyInput" placeholder="Admin key..." />
-  <button class="btn" onclick="saveKey()">Unlock Dashboard</button>
+  <button class="btn active" onclick="saveKey()">Unlock Dashboard</button>
   <div id="loginErr" class="err"></div>
 </div>
+
 <div id="dashView" style="display:none;">
   <header>
     <div>
       <h1>LumaLab Live Analytics</h1>
       <div class="meta" id="updatedAt">Loading...</div>
     </div>
-    <div style="display:flex; gap:8px;">
+    <div style="display:flex; gap:6px;">
       <button class="btn" onclick="fetchData()">Refresh</button>
       <button class="btn" onclick="logout()">Lock</button>
     </div>
   </header>
+
   <div class="grid">
-    <div class="card">
-      <div class="label">Live Online</div>
-      <div class="value"><span class="dot on"></span><span id="onlineCount">0</span></div>
-    </div>
-    <div class="card">
-      <div class="label">Total Installs</div>
-      <div class="value" id="totalCount">0</div>
-    </div>
-    <div class="card">
-      <div class="label">Top Version</div>
-      <div class="value" id="topVer" style="font-size:20px;">-</div>
-    </div>
+    <div class="card"><div class="label">Live Online</div><div class="value"><span class="dot on"></span><span id="onlineCount">0</span></div></div>
+    <div class="card"><div class="label">Total Installs</div><div class="value" id="totalCount">0</div></div>
+    <div class="card"><div class="label">Total Exports</div><div class="value" id="exportCount">0</div></div>
+    <div class="card"><div class="label">Crashes</div><div class="value" id="crashCount">0</div></div>
   </div>
-  <div class="toolbar">
-    <input type="text" id="searchInput" placeholder="Filter by phone, city, version..." oninput="renderUsers()" />
-    <button class="btn" id="onlineOnlyBtn" onclick="toggleOnlineOnly()">Online Only: OFF</button>
+
+  <div class="tabs">
+    <button class="btn active" id="tab-users" onclick="setTab('users')">Users</button>
+    <button class="btn" id="tab-events" onclick="setTab('events')">Activity Feed</button>
+    <button class="btn" id="tab-crashes" onclick="setTab('crashes')">Crashes</button>
+    <button class="btn" id="tab-stats" onclick="setTab('stats')">Stats</button>
   </div>
-  <div class="list" id="userList"></div>
+
+  <div id="view-users">
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="Search phone, city, ISP, version, screen..." oninput="renderUsers()" />
+      <button class="btn" id="onlineOnlyBtn" onclick="toggleOnlineOnly()">Online Only: OFF</button>
+    </div>
+    <div class="list" id="userList"></div>
+  </div>
+
+  <div id="view-events" style="display:none;">
+    <div class="list" id="eventList"></div>
+  </div>
+
+  <div id="view-crashes" style="display:none;">
+    <div class="list" id="crashList"></div>
+  </div>
+
+  <div id="view-stats" style="display:none;">
+    <div class="stat-grid" id="statsGrid"></div>
+  </div>
 </div>
+
+<div class="modal-bg" id="detailModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div id="modalTitle" style="font-size:15px;font-weight:600;">Details</div>
+      <button class="btn" onclick="closeModal()">Close</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
 <script>
   const API_URL = "https://script.google.com/macros/s/AKfycbz9WIFgdcbaUC2IK-queCKmlAbmOCmQtNux8El6BTxvHorJZElKJRa6fsmxTtm1K-sB/exec";
-  let allUsers = [];
+  let state = { users: [], events: [], crashes: [] };
+  let activeTab = "users";
   let onlineOnly = false;
   let timer = null;
 
@@ -98,27 +155,25 @@
     document.getElementById("dashView").style.display = "none";
     document.getElementById("loginView").style.display = "flex";
   }
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function setTab(t) {
+    activeTab = t;
+    ["users","events","crashes","stats"].forEach(id => {
+      document.getElementById("view-" + id).style.display = (id === t) ? "block" : "none";
+      document.getElementById("tab-" + id).classList.toggle("active", id === t);
+    });
+    renderAll();
+  }
   function toggleOnlineOnly() {
     onlineOnly = !onlineOnly;
     document.getElementById("onlineOnlyBtn").textContent = "Online Only: " + (onlineOnly ? "ON" : "OFF");
+    document.getElementById("onlineOnlyBtn").classList.toggle("active", onlineOnly);
     renderUsers();
   }
-  function esc(s) {
-    return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-  }
-  function formatTime(val) {
-    if (!val) return "";
-    const s = String(val);
-    if (s.includes("T")) {
-      const d = new Date(s);
-      if (!isNaN(d.getTime())) {
-        return d.toLocaleTimeString("en-IN", {
-          timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
-        });
-      }
-    }
-    return s.split(" ")[1] || s;
-  }
+  function closeModal() { document.getElementById("detailModal").classList.remove("open"); }
+
   async function fetchData() {
     const key = getKey();
     if (!key) return logout();
@@ -129,62 +184,190 @@
         document.getElementById("loginErr").textContent = "Invalid Admin Key";
         return logout();
       }
+      state = { users: data.users || [], events: data.events || [], crashes: data.crashes || [] };
       document.getElementById("loginView").style.display = "none";
       document.getElementById("dashView").style.display = "block";
       document.getElementById("onlineCount").textContent = data.online_now ?? 0;
       document.getElementById("totalCount").textContent = data.total_users ?? 0;
+      document.getElementById("exportCount").textContent = data.total_exports ?? 0;
+      document.getElementById("crashCount").textContent = data.total_crashes ?? 0;
       document.getElementById("updatedAt").textContent = "Updated: " + (data.updated_ist || "-") + " · Auto-refresh 15s";
-
-      allUsers = data.users || [];
-      const verCounts = {};
-      allUsers.forEach(u => {
-        const v = String(u.app_ver || "").replace(/^v/, "").trim();
-        if (v) verCounts[v] = (verCounts[v] || 0) + 1;
-      });
-      const top = Object.entries(verCounts).sort((a, b) => b[1] - a[1])[0];
-      document.getElementById("topVer").textContent = top ? ("v" + top[0]) : "-";
-      renderUsers();
+      renderAll();
     } catch (e) {
       document.getElementById("updatedAt").textContent = "Network error — retrying...";
     }
   }
+
+  function renderAll() {
+    renderUsers();
+    renderEvents();
+    renderCrashes();
+    renderStats();
+  }
+
   function renderUsers() {
     const q = (document.getElementById("searchInput").value || "").toLowerCase();
-    const list = allUsers.filter(u => {
+    const list = state.users.filter(u => {
       if (onlineOnly && !u.online) return false;
       if (!q) return true;
-      return `${u.device} ${u.location} ${u.app_ver} ${u.screen} ${u.network}`.toLowerCase().includes(q);
+      return `${u.device} ${u.location} ${u.isp} ${u.app_ver} ${u.screen} ${u.last_action} ${u.network} ${u.install_id}`.toLowerCase().includes(q);
     });
-    const container = document.getElementById("userList");
-    if (!list.length) {
-      container.innerHTML = `<div class="card meta" style="text-align:center;">No users found</div>`;
-      return;
-    }
-    container.innerHTML = list.map(u => `
-      <div class="user-row">
+    const el = document.getElementById("userList");
+    if (!list.length) { el.innerHTML = `<div class="card meta" style="text-align:center;">No users found</div>`; return; }
+    el.innerHTML = list.map((u, idx) => `
+      <div class="row" onclick="openUserModal('${esc(u.install_id)}')">
         <div class="u-main">
           <div class="u-title">
             <span class="dot ${u.online ? 'on' : 'off'}"></span>
             <span>${esc(u.device || 'Unknown Device')}</span>
             <span class="badge">${esc(u.tier || '-')}</span>
+            ${u.battery_pct !== "" ? `<span class="badge">${esc(u.battery_pct)}%</span>` : ""}
           </div>
           <div class="u-sub">
-            ${esc(u.location || 'Unknown Location')} · Android ${esc(u.android || '-')} · ${esc(u.ram_mb ? Math.round(Number(u.ram_mb) / 1024) + 'GB RAM' : '-')} · ${esc(u.network || '-')}<br/>
-            Screen: <b>${esc(u.screen || 'Editor')}</b> · App: v${esc(String(u.app_ver || '-').replace(/^v/, ''))} · Sessions: ${esc(u.sessions || 1)}
+            ${esc(u.location || 'Unknown Location')}${u.isp ? ' · ' + esc(u.isp) : ''}<br/>
+            Android ${esc(u.android || '-')} · ${u.ram_mb ? Math.round(u.ram_mb/1024) + 'GB RAM' : '-'} · ${esc(u.network || '-')} · v${esc(String(u.app_ver || '-').replace(/^v/,''))}<br/>
+            Screen: <b>${esc(u.screen)}</b> · Sessions: ${esc(u.sessions)} · Exports: ${esc(u.exports_count)} · Tap for full details ▸
           </div>
         </div>
         <div class="u-right">
-          <div>${u.online ? 'LIVE' : 'OFFLINE'}</div>
-          <div style="margin-top:4px;">${esc(formatTime(u.last_seen))}</div>
+          <div style="color:${u.online ? '#22c55e' : '#888'};font-weight:600;">${u.online ? 'LIVE' : 'OFFLINE'}</div>
+          <div style="margin-top:4px;">${esc((u.last_seen || '').split(' ')[1] || u.last_seen || '')}</div>
         </div>
       </div>
     `).join("");
   }
+
+  function openUserModal(installId) {
+    const u = state.users.find(x => x.install_id === installId);
+    if (!u) return;
+    const uEvents = state.events.filter(e => e.install_id === installId).slice(0, 20);
+    const uCrashes = state.crashes.filter(c => c.install_id === installId).slice(0, 10);
+
+    const kv = (k, v) => `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${esc(v !== "" && v !== undefined && v !== null ? v : "-")}</div></div>`;
+
+    document.getElementById("modalTitle").innerHTML = `<span class="dot ${u.online ? 'on' : 'off'}" style="margin-right:8px;"></span>${esc(u.device || 'Unknown Device')}`;
+    document.getElementById("modalBody").innerHTML = `
+      <div class="sec-title">Live Status & Usage</div>
+      <div class="kv-grid">
+        ${kv("Status", u.online ? "LIVE ONLINE" : "OFFLINE")}
+        ${kv("Current Screen", u.screen)}
+        ${kv("Last Action", u.last_action)}
+        ${kv("Sessions / Time", `${u.sessions} sessions · ${u.total_mins} min`)}
+        ${kv("Projects / Exports", `${u.projects_count} projects · ${u.exports_count} exports`)}
+        ${kv("App Version", `v${String(u.app_ver || '-').replace(/^v/,'')} (code ${u.version_code || '-'})`)}
+        ${kv("Installer Source", u.installer)}
+        ${kv("First Seen / Last Seen", `${u.first_seen || '-'}  →  ${u.last_seen || '-'}`)}
+      </div>
+
+      <div class="sec-title">Device & Hardware</div>
+      <div class="kv-grid">
+        ${kv("Brand / Manufacturer", `${u.brand} / ${u.manufacturer || '-'}`)}
+        ${kv("Model", u.model)}
+        ${kv("Android OS", `Android ${u.android} (SDK ${u.sdk_int || '-'})`)}
+        ${kv("Device Tier / CPU", `${u.tier || '-'} · ${u.cpu_abi || '-'}`)}
+        ${kv("RAM (Total / Free)", u.ram_mb ? `${u.ram_mb} MB / ${u.free_ram_mb || '-'} MB` : "-")}
+        ${kv("Free Storage", u.storage_free_gb ? `${u.storage_free_gb} GB` : "-")}
+        ${kv("Screen / Refresh", `${u.screen_res || '-'} · ${u.refresh_hz ? u.refresh_hz + 'Hz' : '-'}`)}
+        ${kv("Battery", u.battery_pct !== "" ? `${u.battery_pct}%` : "-")}
+      </div>
+
+      <div class="sec-title">Location & Network</div>
+      <div class="kv-grid">
+        ${kv("City / State / Country", u.location)}
+        ${kv("ISP / Carrier", u.isp)}
+        ${kv("Network Type", u.network)}
+        ${kv("Language / Timezone", `${u.language || '-'} · ${u.timezone || '-'}`)}
+        ${kv("Install ID", u.install_id)}
+      </div>
+
+      <div class="sec-title">Recent Activity (${uEvents.length})</div>
+      <div class="list">
+        ${uEvents.length ? uEvents.map(ev => `
+          <div class="kv"><div class="k">${esc(ev.time)} · v${esc(ev.app_ver)}</div><div class="v"><b>${esc(ev.event)}</b> ${ev.detail ? '— ' + esc(ev.detail) : ''}</div></div>
+        `).join("") : `<div class="meta">No recorded events yet</div>`}
+      </div>
+
+      ${uCrashes.length ? `
+        <div class="sec-title">User Crashes (${uCrashes.length})</div>
+        <div class="list">
+          ${uCrashes.map(c => `<div class="kv"><div class="k">${esc(c.time)} · ${esc(c.screen)}</div><div class="v" style="color:#fca5a5;">${esc(c.error)}</div></div>`).join("")}
+        </div>
+      ` : ""}
+    `;
+    document.getElementById("detailModal").classList.add("open");
+  }
+
+  function renderEvents() {
+    const el = document.getElementById("eventList");
+    if (!state.events.length) { el.innerHTML = `<div class="card meta" style="text-align:center;">No activity events yet</div>`; return; }
+    el.innerHTML = state.events.map(ev => `
+      <div class="row" onclick="openUserModal('${esc(ev.install_id)}')">
+        <div class="u-main">
+          <div class="u-title"><span>${esc(ev.event)}</span><span class="badge">${esc(ev.device)}</span></div>
+          <div class="u-sub">${esc(ev.detail || 'No extra details')} · v${esc(String(ev.app_ver || '-').replace(/^v/,''))}</div>
+        </div>
+        <div class="u-right">${esc((ev.time || '').split(' ')[1] || ev.time)}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderCrashes() {
+    const el = document.getElementById("crashList");
+    if (!state.crashes.length) { el.innerHTML = `<div class="card meta" style="text-align:center;">Zero crashes recorded</div>`; return; }
+    el.innerHTML = state.crashes.map((c, i) => `
+      <div class="row" onclick="openCrashModal(${i})">
+        <div class="u-main">
+          <div class="u-title"><span class="badge red">CRASH</span><span>${esc(c.device)}</span><span class="badge">Android ${esc(c.android)}</span></div>
+          <div class="u-sub">${esc(c.error)}<br/>Screen: ${esc(c.screen)} · v${esc(c.app_ver)} · Tap to open stack trace ▸</div>
+        </div>
+        <div class="u-right">${esc((c.time || '').split(' ')[1] || c.time)}</div>
+      </div>
+    `).join("");
+  }
+
+  function openCrashModal(index) {
+    const c = state.crashes[index];
+    if (!c) return;
+    document.getElementById("modalTitle").textContent = "Crash Report · " + c.device;
+    document.getElementById("modalBody").innerHTML = `
+      <div class="kv-grid">
+        <div class="kv"><div class="k">Time</div><div class="v">${esc(c.time)}</div></div>
+        <div class="kv"><div class="k">Screen / App</div><div class="v">${esc(c.screen)} · v${esc(c.app_ver)}</div></div>
+        <div class="kv"><div class="k">Device / Android</div><div class="v">${esc(c.device)} · Android ${esc(c.android)}</div></div>
+        <div class="kv"><div class="k">Install ID</div><div class="v">${esc(c.install_id)}</div></div>
+      </div>
+      <div class="sec-title">Error</div>
+      <div class="kv"><div class="v" style="color:#fca5a5;">${esc(c.error)}</div></div>
+      <div class="sec-title">Stack Trace</div>
+      <pre class="stack">${esc(c.stack || 'No stack trace attached')}</pre>
+    `;
+    document.getElementById("detailModal").classList.add("open");
+  }
+
+  function countBy(arr, fn) {
+    const m = {};
+    arr.forEach(x => { const k = String(fn(x) || "Unknown").trim() || "Unknown"; m[k] = (m[k] || 0) + 1; });
+    return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  }
+
+  function renderStats() {
+    const box = (title, items) => `
+      <div class="card">
+        <div class="label" style="margin-bottom:8px;">${esc(title)}</div>
+        ${items.length ? items.map(([k, v]) => `<div class="bar-row"><span>${esc(k)}</span><b>${v}</b></div>`).join("") : `<div class="meta">No data</div>`}
+      </div>
+    `;
+    document.getElementById("statsGrid").innerHTML =
+      box("Top Cities", countBy(state.users, u => u.city || u.country)) +
+      box("App Versions", countBy(state.users, u => u.app_ver ? "v" + String(u.app_ver).replace(/^v/,'') : "Unknown")) +
+      box("Device Tiers", countBy(state.users, u => u.tier)) +
+      box("Android Versions", countBy(state.users, u => u.android ? "Android " + u.android : "Unknown")) +
+      box("Top Features Used", countBy(state.events, e => e.event)) +
+      box("Network / ISP", countBy(state.users, u => u.isp || u.network));
+  }
+
   function init() {
-    if (!getKey()) {
-      document.getElementById("loginView").style.display = "flex";
-      return;
-    }
+    if (!getKey()) { document.getElementById("loginView").style.display = "flex"; return; }
     fetchData();
     if (timer) clearInterval(timer);
     timer = setInterval(fetchData, 15000);
