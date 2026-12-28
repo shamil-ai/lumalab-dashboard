@@ -3,28 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LumaLab Live Analytics</title>
+  <title>LumaLab Live Analytics & Health</title>
   <style>
     :root {
-      --bg: #0f0f0f; --card: #181818; --card2: #222222; --border: #2c2c2c;
-      --text: #f4f4f4; --muted: #9a9a9a; --online: #22c55e; --offline: #555; --danger: #ef4444;
+      --bg: #0d0e11; --card: #16181e; --card2: #1f222a; --border: #2a2e39;
+      --text: #f4f5f7; --muted: #94a3b8; --online: #22c55e; --offline: #52525b;
+      --danger: #ef4444; --warn: #f59e0b; --jank: #eab308; --info: #38bdf8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 980px; margin: 0 auto; padding-bottom: 40px; }
+    body { background: var(--bg); color: var(--text); padding: 14px; max-width: 1020px; margin: 0 auto; padding-bottom: 48px; }
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
-    h1 { font-size: 18px; font-weight: 600; }
+    h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
     .meta { font-size: 12px; color: var(--muted); }
-    .btn { background: #242424; color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
-    .btn.active { background: #f4f4f4; color: #111; border-color: #f4f4f4; font-weight: 600; }
-    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .btn { background: #20232b; color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .btn.active { background: #f4f5f7; color: #111; border-color: #f4f5f7; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
-    .value { font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+    .value { font-size: 21px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-    .dot.on { background: var(--online); }
+    .dot.on { background: var(--online); box-shadow: 0 0 8px rgba(34,197,94,0.6); }
     .dot.off { background: var(--offline); }
     .tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
-    .toolbar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     input[type="text"], input[type="password"] {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
       padding: 9px 12px; border-radius: 8px; font-size: 13px; flex: 1; min-width: 170px; outline: none;
@@ -35,34 +37,38 @@
       display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; cursor: pointer;
     }
     .row:active { background: var(--card2); }
-    .u-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-    .u-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .u-sub { font-size: 12px; color: var(--muted); line-height: 1.45; word-break: break-word; }
-    .badge { font-size: 10px; background: #262626; border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; color: #ddd; }
+    .u-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+    .u-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .u-sub { font-size: 12px; color: var(--muted); line-height: 1.48; word-break: break-word; }
+    .badge { font-size: 10px; background: #232733; border: 1px solid var(--border); padding: 2px 6px; border-radius: 5px; color: #e2e8f0; font-weight: 600; }
     .badge.red { border-color: #7f1d1d; color: #fca5a5; background: #2a1212; }
+    .badge.orange { border-color: #9a3412; color: #fdba74; background: #2b180e; }
+    .badge.yellow { border-color: #854d0e; color: #fde047; background: #27200d; }
+    .badge.blue { border-color: #075985; color: #7dd3fc; background: #0f2030; }
+    .badge.green { border-color: #166534; color: #86efac; background: #102619; }
     .u-right { text-align: right; font-size: 11px; color: var(--muted); white-space: nowrap; }
     .login-box { max-width: 360px; margin: 60px auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
     .err { color: var(--danger); font-size: 12px; min-height: 16px; }
     .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .bar-row { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px solid #232323; }
+    .bar-row { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px solid #222631; gap: 8px; }
     .bar-row:last-child { border-bottom: none; }
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none;
       align-items: flex-end; justify-content: center; z-index: 99; padding: 12px;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: #161616; border: 1px solid #303030; border-radius: 14px; width: 100%; max-width: 680px;
-      max-height: 86vh; overflow-y: auto; padding: 16px;
+      background: #15171d; border: 1px solid #2e3340; border-radius: 14px; width: 100%; max-width: 720px;
+      max-height: 88vh; overflow-y: auto; padding: 16px;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); gap: 8px; }
     .sec-title { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.6px; margin: 14px 0 8px; }
     .kv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .kv { background: #1f1f1f; border: 1px solid #2b2b2b; border-radius: 8px; padding: 8px 10px; }
+    .kv { background: #1d2028; border: 1px solid #2a2f3b; border-radius: 8px; padding: 8px 10px; }
     .kv .k { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
     .kv .v { font-size: 12px; color: var(--text); word-break: break-word; }
-    pre.stack { background: #111; border: 1px solid #2b2b2b; border-radius: 8px; padding: 10px; font-size: 11px; color: #fca5a5; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
-    @media (max-width: 600px) {
+    pre.stack { background: #0c0d10; border: 1px solid #2b2f3a; border-radius: 8px; padding: 10px; font-size: 11px; color: #fca5a5; overflow-x: auto; white-space: pre-wrap; word-break: break-word; line-height: 1.45; }
+    @media (max-width: 720px) {
       .grid { grid-template-columns: repeat(2, 1fr); }
       .stat-grid, .kv-grid { grid-template-columns: 1fr; }
     }
@@ -81,7 +87,7 @@
 <div id="dashView" style="display:none;">
   <header>
     <div>
-      <h1>LumaLab Live Analytics</h1>
+      <h1>LumaLab Live Analytics &amp; Health</h1>
       <div class="meta" id="updatedAt">Loading...</div>
     </div>
     <div style="display:flex; gap:6px;">
@@ -93,14 +99,15 @@
   <div class="grid">
     <div class="card"><div class="label">Live Online</div><div class="value"><span class="dot on"></span><span id="onlineCount">0</span></div></div>
     <div class="card"><div class="label">Total Installs</div><div class="value" id="totalCount">0</div></div>
+    <div class="card"><div class="label">Fatal Crashes</div><div class="value" id="crashCount" style="color:#fca5a5;">0</div></div>
+    <div class="card"><div class="label">Hangs &amp; Lag</div><div class="value" id="hangCount" style="color:#fdba74;">0</div></div>
     <div class="card"><div class="label">Total Exports</div><div class="value" id="exportCount">0</div></div>
-    <div class="card"><div class="label">Crashes</div><div class="value" id="crashCount">0</div></div>
   </div>
 
   <div class="tabs">
     <button class="btn active" id="tab-users" onclick="setTab('users')">Users</button>
+    <button class="btn" id="tab-crashes" onclick="setTab('crashes')">Crashes &amp; Hangs</button>
     <button class="btn" id="tab-events" onclick="setTab('events')">Activity Feed</button>
-    <button class="btn" id="tab-crashes" onclick="setTab('crashes')">Crashes</button>
     <button class="btn" id="tab-stats" onclick="setTab('stats')">Stats</button>
   </div>
 
@@ -112,12 +119,22 @@
     <div class="list" id="userList"></div>
   </div>
 
-  <div id="view-events" style="display:none;">
-    <div class="list" id="eventList"></div>
+  <div id="view-crashes" style="display:none;">
+    <div class="chips" id="issueFilterChips">
+      <button class="btn active" onclick="setIssueFilter('all')">All</button>
+      <button class="btn" onclick="setIssueFilter('crash')">Fatal / Native / OOM</button>
+      <button class="btn" onclick="setIssueFilter('hang')">Hangs &amp; ANR</button>
+      <button class="btn" onclick="setIssueFilter('jank')">Lag / Frame Jank</button>
+      <button class="btn" onclick="setIssueFilter('error')">Minute Errors / RAM</button>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="issueSearch" placeholder="Search error, stack, device, version..." oninput="renderCrashes()" />
+    </div>
+    <div class="list" id="crashList"></div>
   </div>
 
-  <div id="view-crashes" style="display:none;">
-    <div class="list" id="crashList"></div>
+  <div id="view-events" style="display:none;">
+    <div class="list" id="eventList"></div>
   </div>
 
   <div id="view-stats" style="display:none;">
@@ -129,7 +146,10 @@
   <div class="modal">
     <div class="modal-head">
       <div id="modalTitle" style="font-size:15px;font-weight:600;">Details</div>
-      <button class="btn" onclick="closeModal()">Close</button>
+      <div style="display:flex; gap:6px;">
+        <button class="btn" id="copyReportBtn" style="display:none;" onclick="copyActiveReport()">Copy Report</button>
+        <button class="btn" onclick="closeModal()">Close</button>
+      </div>
     </div>
     <div id="modalBody"></div>
   </div>
@@ -139,8 +159,10 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbz9WIFgdcbaUC2IK-queCKmlAbmOCmQtNux8El6BTxvHorJZElKJRa6fsmxTtm1K-sB/exec";
   let state = { users: [], events: [], crashes: [] };
   let activeTab = "users";
+  let issueFilter = "all";
   let onlineOnly = false;
   let timer = null;
+  let activeCopyText = "";
 
   function getKey() { return localStorage.getItem("lumalab_admin_key") || ""; }
   function saveKey() {
@@ -166,13 +188,84 @@
     });
     renderAll();
   }
+  function setIssueFilter(f) {
+    issueFilter = f;
+    const map = { all: 0, crash: 1, hang: 2, jank: 3, error: 4 };
+    const btns = document.querySelectorAll("#issueFilterChips .btn");
+    btns.forEach((b, i) => b.classList.toggle("active", i === map[f]));
+    renderCrashes();
+  }
   function toggleOnlineOnly() {
     onlineOnly = !onlineOnly;
     document.getElementById("onlineOnlyBtn").textContent = "Online Only: " + (onlineOnly ? "ON" : "OFF");
     document.getElementById("onlineOnlyBtn").classList.toggle("active", onlineOnly);
     renderUsers();
   }
-  function closeModal() { document.getElementById("detailModal").classList.remove("open"); }
+  function closeModal() {
+    document.getElementById("detailModal").classList.remove("open");
+    document.getElementById("copyReportBtn").style.display = "none";
+    activeCopyText = "";
+  }
+  async function copyActiveReport() {
+    if (!activeCopyText) return;
+    try {
+      await navigator.clipboard.writeText(activeCopyText);
+      const btn = document.getElementById("copyReportBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = "Copy Report", 1500);
+    } catch (_) {}
+  }
+
+  function formatIst(raw) {
+    if (!raw) return "-";
+    const d = new Date(raw);
+    if (isNaN(d.getTime())) return String(raw);
+    const diffSec = Math.floor((Date.now() - d.getTime()) / 1000);
+    let rel = "";
+    if (diffSec >= 0 && diffSec < 60) rel = "just now";
+    else if (diffSec >= 60 && diffSec < 3600) rel = Math.floor(diffSec / 60) + "m ago";
+    else if (diffSec >= 3600 && diffSec < 86400) rel = Math.floor(diffSec / 3600) + "h ago";
+    const ist = d.toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: true
+    });
+    return rel ? `${rel} · ${ist}` : ist;
+  }
+
+  function extractCity(u) {
+    if (u.city && !/^unknown/i.test(String(u.city).trim())) return String(u.city).trim();
+    if (u.location) {
+      const first = String(u.location).split(",")[0].trim();
+      if (first && !/^unknown/i.test(first) && first !== "-") return first;
+    }
+    return "Unknown";
+  }
+
+  function extractRegionOrCountry(u) {
+    if (u.region && u.country) return `${u.region}, ${u.country}`;
+    if (u.location) {
+      const parts = String(u.location).split(",").map(s => s.trim()).filter(Boolean);
+      if (parts.length >= 2) return parts.slice(1).join(", ");
+    }
+    return u.country || "Unknown";
+  }
+
+  function classifyIssue(c) {
+    const err = String(c.error || "");
+    if (err.startsWith("[ANR-FREEZE") || err.startsWith("[SYSTEM-ANR")) return { group: "hang", label: "ANR FREEZE", cls: "red" };
+    if (err.startsWith("[SEVERE-HANG")) return { group: "hang", label: "SEVERE HANG", cls: "orange" };
+    if (err.startsWith("[MICRO-HANG")) return { group: "hang", label: "MICRO HANG", cls: "yellow" };
+    if (err.startsWith("[FRAME-JANK")) return { group: "jank", label: "FRAME JANK", cls: "yellow" };
+    if (err.startsWith("[NATIVE-CRASH")) return { group: "crash", label: "NATIVE CRASH", cls: "red" };
+    if (err.startsWith("[OOM-KILL")) return { group: "crash", label: "OOM KILL", cls: "red" };
+    if (err.startsWith("[MINUTE-ERROR")) return { group: "error", label: "MINUTE ERROR", cls: "blue" };
+    if (err.startsWith("[LOW-RAM")) return { group: "error", label: "LOW RAM", cls: "blue" };
+    return { group: "crash", label: "FATAL CRASH", cls: "red" };
+  }
+
+  function hasValidBattery(v) {
+    return v !== "" && v !== null && v !== undefined && !isNaN(Number(v)) && Number(v) >= 0;
+  }
 
   async function fetchData() {
     const key = getKey();
@@ -185,12 +278,19 @@
         return logout();
       }
       state = { users: data.users || [], events: data.events || [], crashes: data.crashes || [] };
+      const fatalCount = state.crashes.filter(c => classifyIssue(c).group === "crash").length;
+      const hangLagCount = state.crashes.filter(c => {
+        const g = classifyIssue(c).group;
+        return g === "hang" || g === "jank" || g === "error";
+      }).length;
+
       document.getElementById("loginView").style.display = "none";
       document.getElementById("dashView").style.display = "block";
       document.getElementById("onlineCount").textContent = data.online_now ?? 0;
-      document.getElementById("totalCount").textContent = data.total_users ?? 0;
+      document.getElementById("totalCount").textContent = data.total_users ?? state.users.length;
       document.getElementById("exportCount").textContent = data.total_exports ?? 0;
-      document.getElementById("crashCount").textContent = data.total_crashes ?? 0;
+      document.getElementById("crashCount").textContent = fatalCount;
+      document.getElementById("hangCount").textContent = hangLagCount;
       document.getElementById("updatedAt").textContent = "Updated: " + (data.updated_ist || "-") + " · Auto-refresh 15s";
       renderAll();
     } catch (e) {
@@ -207,92 +307,111 @@
 
   function renderUsers() {
     const q = (document.getElementById("searchInput").value || "").toLowerCase();
+    const issueCountByUser = {};
+    state.crashes.forEach(c => {
+      if (c.install_id) issueCountByUser[c.install_id] = (issueCountByUser[c.install_id] || 0) + 1;
+    });
     const list = state.users.filter(u => {
       if (onlineOnly && !u.online) return false;
       if (!q) return true;
-      return `${u.device} ${u.location} ${u.isp} ${u.app_ver} ${u.screen} ${u.last_action} ${u.network} ${u.install_id}`.toLowerCase().includes(q);
+      return `${u.device} ${u.location} ${extractCity(u)} ${u.isp} ${u.app_ver} ${u.screen} ${u.last_action} ${u.network} ${u.install_id}`.toLowerCase().includes(q);
     });
     const el = document.getElementById("userList");
     if (!list.length) { el.innerHTML = `<div class="card meta" style="text-align:center;">No users found</div>`; return; }
-    el.innerHTML = list.map((u, idx) => `
+    el.innerHTML = list.map(u => {
+      const issues = issueCountByUser[u.install_id] || 0;
+      const ramGb = u.ram_mb ? Math.max(1, Math.round(Number(u.ram_mb) / 1024)) + "GB RAM" : "-";
+      const exportsVal = (u.exports_count !== "" && u.exports_count !== null && u.exports_count !== undefined) ? u.exports_count : 0;
+      return `
       <div class="row" onclick="openUserModal('${esc(u.install_id)}')">
         <div class="u-main">
           <div class="u-title">
             <span class="dot ${u.online ? 'on' : 'off'}"></span>
             <span>${esc(u.device || 'Unknown Device')}</span>
             <span class="badge">${esc(u.tier || '-')}</span>
-            ${u.battery_pct !== "" ? `<span class="badge">${esc(u.battery_pct)}%</span>` : ""}
+            ${hasValidBattery(u.battery_pct) ? `<span class="badge">${esc(u.battery_pct)}%</span>` : ""}
+            ${issues > 0 ? `<span class="badge red">${issues} issue${issues > 1 ? 's' : ''}</span>` : ""}
           </div>
           <div class="u-sub">
-            ${esc(u.location || 'Unknown Location')}${u.isp ? ' · ' + esc(u.isp) : ''}<br/>
-            Android ${esc(u.android || '-')} · ${u.ram_mb ? Math.round(u.ram_mb/1024) + 'GB RAM' : '-'} · ${esc(u.network || '-')} · v${esc(String(u.app_ver || '-').replace(/^v/,''))}<br/>
-            Screen: <b>${esc(u.screen)}</b> · Sessions: ${esc(u.sessions)} · Exports: ${esc(u.exports_count)} · Tap for full details ▸
+            ${esc(u.location || extractCity(u))}${u.isp ? ' · ' + esc(u.isp) : ''}<br/>
+            Android ${esc(u.android || '-')} · ${esc(ramGb)} · ${esc(u.network || '-')} · v${esc(String(u.app_ver || '-').replace(/^v/,''))}<br/>
+            Screen: <b>${esc(u.screen || 'Editor')}</b> · Sessions: ${esc(u.sessions || 0)} · Exports: ${esc(exportsVal)} · Tap for full details ▸
           </div>
         </div>
         <div class="u-right">
-          <div style="color:${u.online ? '#22c55e' : '#888'};font-weight:600;">${u.online ? 'LIVE' : 'OFFLINE'}</div>
-          <div style="margin-top:4px;">${esc((u.last_seen || '').split(' ')[1] || u.last_seen || '')}</div>
+          <div style="color:${u.online ? '#22c55e' : '#888'};font-weight:700;">${u.online ? 'LIVE' : 'OFFLINE'}</div>
+          <div style="margin-top:4px;">${esc(formatIst(u.last_seen))}</div>
         </div>
-      </div>
-    `).join("");
+      </div>`;
+    }).join("");
   }
 
   function openUserModal(installId) {
     const u = state.users.find(x => x.install_id === installId);
     if (!u) return;
     const uEvents = state.events.filter(e => e.install_id === installId).slice(0, 20);
-    const uCrashes = state.crashes.filter(c => c.install_id === installId).slice(0, 10);
+    const uCrashes = state.crashes.filter(c => c.install_id === installId).slice(0, 15);
 
     const kv = (k, v) => `<div class="kv"><div class="k">${esc(k)}</div><div class="v">${esc(v !== "" && v !== undefined && v !== null ? v : "-")}</div></div>`;
+    const exportsVal = (u.exports_count !== "" && u.exports_count !== null && u.exports_count !== undefined) ? u.exports_count : 0;
 
+    document.getElementById("copyReportBtn").style.display = "none";
     document.getElementById("modalTitle").innerHTML = `<span class="dot ${u.online ? 'on' : 'off'}" style="margin-right:8px;"></span>${esc(u.device || 'Unknown Device')}`;
     document.getElementById("modalBody").innerHTML = `
-      <div class="sec-title">Live Status & Usage</div>
+      <div class="sec-title">Live Status &amp; Usage</div>
       <div class="kv-grid">
         ${kv("Status", u.online ? "LIVE ONLINE" : "OFFLINE")}
-        ${kv("Current Screen", u.screen)}
-        ${kv("Last Action", u.last_action)}
-        ${kv("Sessions / Time", `${u.sessions} sessions · ${u.total_mins} min`)}
-        ${kv("Projects / Exports", `${u.projects_count} projects · ${u.exports_count} exports`)}
+        ${kv("Current Screen", u.screen || "Editor")}
+        ${kv("Last Action", u.last_action || "-")}
+        ${kv("Sessions / Time", `${u.sessions || 0} sessions · ${u.total_mins || 0} min`)}
+        ${kv("Projects / Exports", `${u.projects_count || 0} projects · ${exportsVal} exports`)}
         ${kv("App Version", `v${String(u.app_ver || '-').replace(/^v/,'')} (code ${u.version_code || '-'})`)}
-        ${kv("Installer Source", u.installer)}
-        ${kv("First Seen / Last Seen", `${u.first_seen || '-'}  →  ${u.last_seen || '-'}`)}
+        ${kv("Installer Source", u.installer || "direct_apk")}
+        ${kv("First Seen → Last Seen (IST)", `${formatIst(u.first_seen)} → ${formatIst(u.last_seen)}`)}
       </div>
 
-      <div class="sec-title">Device & Hardware</div>
+      <div class="sec-title">Device &amp; Hardware</div>
       <div class="kv-grid">
-        ${kv("Brand / Manufacturer", `${u.brand} / ${u.manufacturer || '-'}`)}
-        ${kv("Model", u.model)}
-        ${kv("Android OS", `Android ${u.android} (SDK ${u.sdk_int || '-'})`)}
-        ${kv("Device Tier / CPU", `${u.tier || '-'} · ${u.cpu_abi || '-'}`)}
+        ${kv("Brand / Manufacturer", `${u.brand || '-'} / ${u.manufacturer || '-'}`)}
+        ${kv("Model", u.model || '-')}
+        ${kv("Android OS", `Android ${u.android || '-'} (SDK ${u.sdk_int || '-'})`)}
+        ${kv("Tier / CPU ABI", `${u.tier || '-'} · ${u.cpu_abi || '-'}`)}
         ${kv("RAM (Total / Free)", u.ram_mb ? `${u.ram_mb} MB / ${u.free_ram_mb || '-'} MB` : "-")}
         ${kv("Free Storage", u.storage_free_gb ? `${u.storage_free_gb} GB` : "-")}
         ${kv("Screen / Refresh", `${u.screen_res || '-'} · ${u.refresh_hz ? u.refresh_hz + 'Hz' : '-'}`)}
-        ${kv("Battery", u.battery_pct !== "" ? `${u.battery_pct}%` : "-")}
+        ${kv("Battery", hasValidBattery(u.battery_pct) ? `${u.battery_pct}%` : "-")}
       </div>
 
-      <div class="sec-title">Location & Network</div>
+      <div class="sec-title">Location &amp; Network</div>
       <div class="kv-grid">
-        ${kv("City / State / Country", u.location)}
-        ${kv("ISP / Carrier", u.isp)}
-        ${kv("Network Type", u.network)}
+        ${kv("City", extractCity(u))}
+        ${kv("Full Location", u.location || "-")}
+        ${kv("ISP / Carrier", u.isp || "-")}
+        ${kv("Network Type", u.network || "-")}
         ${kv("Language / Timezone", `${u.language || '-'} · ${u.timezone || '-'}`)}
         ${kv("Install ID", u.install_id)}
       </div>
 
+      ${uCrashes.length ? `
+        <div class="sec-title">User Crashes, Hangs &amp; Lag (${uCrashes.length})</div>
+        <div class="list">
+          ${uCrashes.map(c => {
+            const idx = state.crashes.indexOf(c);
+            const meta = classifyIssue(c);
+            return `<div class="kv" style="cursor:pointer;" onclick="openCrashModal(${idx})">
+              <div class="k"><span class="badge ${meta.cls}">${meta.label}</span> · ${esc(formatIst(c.time))} · ${esc(c.screen)}</div>
+              <div class="v" style="margin-top:4px;color:#fca5a5;">${esc(c.error)}</div>
+            </div>`;
+          }).join("")}
+        </div>
+      ` : ""}
+
       <div class="sec-title">Recent Activity (${uEvents.length})</div>
       <div class="list">
         ${uEvents.length ? uEvents.map(ev => `
-          <div class="kv"><div class="k">${esc(ev.time)} · v${esc(ev.app_ver)}</div><div class="v"><b>${esc(ev.event)}</b> ${ev.detail ? '— ' + esc(ev.detail) : ''}</div></div>
+          <div class="kv"><div class="k">${esc(formatIst(ev.time))} · v${esc(ev.app_ver)}</div><div class="v"><b>${esc(ev.event)}</b> ${ev.detail ? '— ' + esc(ev.detail) : ''}</div></div>
         `).join("") : `<div class="meta">No recorded events yet</div>`}
       </div>
-
-      ${uCrashes.length ? `
-        <div class="sec-title">User Crashes (${uCrashes.length})</div>
-        <div class="list">
-          ${uCrashes.map(c => `<div class="kv"><div class="k">${esc(c.time)} · ${esc(c.screen)}</div><div class="v" style="color:#fca5a5;">${esc(c.error)}</div></div>`).join("")}
-        </div>
-      ` : ""}
     `;
     document.getElementById("detailModal").classList.add("open");
   }
@@ -306,21 +425,35 @@
           <div class="u-title"><span>${esc(ev.event)}</span><span class="badge">${esc(ev.device)}</span></div>
           <div class="u-sub">${esc(ev.detail || 'No extra details')} · v${esc(String(ev.app_ver || '-').replace(/^v/,''))}</div>
         </div>
-        <div class="u-right">${esc((ev.time || '').split(' ')[1] || ev.time)}</div>
+        <div class="u-right">${esc(formatIst(ev.time))}</div>
       </div>
     `).join("");
   }
 
   function renderCrashes() {
     const el = document.getElementById("crashList");
-    if (!state.crashes.length) { el.innerHTML = `<div class="card meta" style="text-align:center;">Zero crashes recorded</div>`; return; }
-    el.innerHTML = state.crashes.map((c, i) => `
-      <div class="row" onclick="openCrashModal(${i})">
+    const q = (document.getElementById("issueSearch").value || "").toLowerCase();
+    const indexed = state.crashes.map((c, idx) => ({ c, idx, meta: classifyIssue(c) })).filter(({ c, meta }) => {
+      if (issueFilter !== "all" && meta.group !== issueFilter) return false;
+      if (!q) return true;
+      return `${c.error} ${c.stack} ${c.device} ${c.android} ${c.app_ver} ${c.screen}`.toLowerCase().includes(q);
+    });
+    if (!indexed.length) {
+      el.innerHTML = `<div class="card meta" style="text-align:center;">No issues recorded for this filter</div>`;
+      return;
+    }
+    el.innerHTML = indexed.map(({ c, idx, meta }) => `
+      <div class="row" onclick="openCrashModal(${idx})">
         <div class="u-main">
-          <div class="u-title"><span class="badge red">CRASH</span><span>${esc(c.device)}</span><span class="badge">Android ${esc(c.android)}</span></div>
-          <div class="u-sub">${esc(c.error)}<br/>Screen: ${esc(c.screen)} · v${esc(c.app_ver)} · Tap to open stack trace ▸</div>
+          <div class="u-title">
+            <span class="badge ${meta.cls}">${meta.label}</span>
+            <span>${esc(c.device || 'Unknown')}</span>
+            <span class="badge">Android ${esc(c.android || '-')}</span>
+            <span class="badge">v${esc(String(c.app_ver || '-').replace(/^v/,''))}</span>
+          </div>
+          <div class="u-sub">${esc(c.error)}<br/>Screen: <b>${esc(c.screen || '-')}</b> · Tap for stack trace &amp; hardware telemetry ▸</div>
         </div>
-        <div class="u-right">${esc((c.time || '').split(' ')[1] || c.time)}</div>
+        <div class="u-right">${esc(formatIst(c.time))}</div>
       </div>
     `).join("");
   }
@@ -328,17 +461,21 @@
   function openCrashModal(index) {
     const c = state.crashes[index];
     if (!c) return;
-    document.getElementById("modalTitle").textContent = "Crash Report · " + c.device;
+    const meta = classifyIssue(c);
+    activeCopyText = `[${meta.label}] ${c.device} (Android ${c.android}, v${c.app_ver})\nTime: ${formatIst(c.time)}\nScreen: ${c.screen}\nInstall ID: ${c.install_id}\nError: ${c.error}\n\n${c.stack || 'No stack trace attached'}`;
+    document.getElementById("copyReportBtn").style.display = "inline-block";
+    document.getElementById("copyReportBtn").textContent = "Copy Report";
+    document.getElementById("modalTitle").innerHTML = `<span class="badge ${meta.cls}" style="margin-right:8px;">${meta.label}</span>${esc(c.device || 'Device')}`;
     document.getElementById("modalBody").innerHTML = `
       <div class="kv-grid">
-        <div class="kv"><div class="k">Time</div><div class="v">${esc(c.time)}</div></div>
-        <div class="kv"><div class="k">Screen / App</div><div class="v">${esc(c.screen)} · v${esc(c.app_ver)}</div></div>
-        <div class="kv"><div class="k">Device / Android</div><div class="v">${esc(c.device)} · Android ${esc(c.android)}</div></div>
-        <div class="kv"><div class="k">Install ID</div><div class="v">${esc(c.install_id)}</div></div>
+        <div class="kv"><div class="k">Time (IST)</div><div class="v">${esc(formatIst(c.time))}</div></div>
+        <div class="kv"><div class="k">Screen / App</div><div class="v">${esc(c.screen || '-')} · v${esc(String(c.app_ver || '-').replace(/^v/,''))}</div></div>
+        <div class="kv"><div class="k">Device / Android</div><div class="v">${esc(c.device || '-')} · Android ${esc(c.android || '-')}</div></div>
+        <div class="kv"><div class="k">Install ID</div><div class="v">${esc(c.install_id || '-')}</div></div>
       </div>
-      <div class="sec-title">Error</div>
+      <div class="sec-title">Summary</div>
       <div class="kv"><div class="v" style="color:#fca5a5;">${esc(c.error)}</div></div>
-      <div class="sec-title">Stack Trace</div>
+      <div class="sec-title">Full Stack Trace &amp; Live Hardware Telemetry</div>
       <pre class="stack">${esc(c.stack || 'No stack trace attached')}</pre>
     `;
     document.getElementById("detailModal").classList.add("open");
@@ -347,7 +484,7 @@
   function countBy(arr, fn) {
     const m = {};
     arr.forEach(x => { const k = String(fn(x) || "Unknown").trim() || "Unknown"; m[k] = (m[k] || 0) + 1; });
-    return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 10);
   }
 
   function renderStats() {
@@ -358,10 +495,13 @@
       </div>
     `;
     document.getElementById("statsGrid").innerHTML =
-      box("Top Cities", countBy(state.users, u => u.city || u.country)) +
+      box("Top Cities", countBy(state.users, u => extractCity(u))) +
+      box("States / Countries", countBy(state.users, u => extractRegionOrCountry(u))) +
       box("App Versions", countBy(state.users, u => u.app_ver ? "v" + String(u.app_ver).replace(/^v/,'') : "Unknown")) +
       box("Device Tiers", countBy(state.users, u => u.tier)) +
       box("Android Versions", countBy(state.users, u => u.android ? "Android " + u.android : "Unknown")) +
+      box("Health Breakdown (Crashes & Hangs)", countBy(state.crashes, c => classifyIssue(c).label)) +
+      box("Top Problem Devices", countBy(state.crashes, c => c.device || "Unknown")) +
       box("Top Features Used", countBy(state.events, e => e.event)) +
       box("Network / ISP", countBy(state.users, u => u.isp || u.network));
   }
